@@ -1,7 +1,7 @@
 /**
  * Sales Analytics Service
  * Handles sales tracking, reporting, and analytics for business insights
- * 
+ *
  * Features:
  * - Track sales by day, week, month, year
  * - Product performance analytics
@@ -10,8 +10,16 @@
  * - Export reports functionality
  */
 
-import { addDoc, collection, getDocs, orderBy, query, serverTimestamp, where } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  where,
+} from "firebase/firestore";
+import { db } from "../../lib/firebase";
 
 export class SalesAnalyticsService {
   /**
@@ -26,32 +34,32 @@ export class SalesAnalyticsService {
         customerId: saleData.customerId,
         customerEmail: saleData.customerEmail,
         companyId: saleData.companyId,
-        items: saleData.items.map(item => ({
+        items: saleData.items.map((item) => ({
           productId: item.productId,
           productTitle: item.title,
           categoryId: item.categoryId,
           quantity: item.quantity,
           unitPrice: item.price,
-          totalPrice: item.price * item.quantity
+          totalPrice: item.price * item.quantity,
         })),
         subtotal: saleData.subtotal,
         gst: saleData.gst,
         deliveryCharges: saleData.deliveryCharges,
         totalAmount: saleData.totalAmount,
-        paymentMethod: saleData.paymentMethod || 'cash',
-        status: saleData.status || 'completed',
+        paymentMethod: saleData.paymentMethod || "cash",
+        status: saleData.status || "completed",
         saleDate: serverTimestamp(),
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
       };
 
-      const salesRef = collection(db, 'sales');
+      const salesRef = collection(db, "sales");
       const docRef = await addDoc(salesRef, saleRecord);
 
-      console.log('✅ Sale recorded:', docRef.id);
+      console.log("✅ Sale recorded:", docRef.id);
       return { id: docRef.id, ...saleRecord };
     } catch (error) {
-      console.error('❌ Error recording sale:', error);
-      throw new Error('Failed to record sale');
+      console.error("❌ Error recording sale:", error);
+      throw new Error("Failed to record sale");
     }
   }
 
@@ -64,27 +72,27 @@ export class SalesAnalyticsService {
    */
   static async getSalesByDateRange(companyId, startDate, endDate) {
     try {
-      const salesRef = collection(db, 'sales');
+      const salesRef = collection(db, "sales");
       const q = query(
         salesRef,
-        where('companyId', '==', companyId),
-        where('saleDate', '>=', startDate),
-        where('saleDate', '<=', endDate),
-        orderBy('saleDate', 'desc')
+        where("companyId", "==", companyId),
+        where("saleDate", ">=", startDate),
+        where("saleDate", "<=", endDate),
+        orderBy("saleDate", "desc")
       );
 
       const snapshot = await getDocs(q);
-      const sales = snapshot.docs.map(doc => ({
+      const sales = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-        saleDate: doc.data().saleDate?.toDate()
+        saleDate: doc.data().saleDate?.toDate(),
       }));
 
       console.log(`✅ Sales fetched for date range: ${sales.length} records`);
       return sales;
     } catch (error) {
-      console.error('❌ Error fetching sales by date range:', error);
-      throw new Error('Failed to fetch sales data');
+      console.error("❌ Error fetching sales by date range:", error);
+      throw new Error("Failed to fetch sales data");
     }
   }
 
@@ -98,30 +106,40 @@ export class SalesAnalyticsService {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
-      
+
       const endOfDay = new Date(date);
       endOfDay.setHours(23, 59, 59, 999);
 
-      const sales = await this.getSalesByDateRange(companyId, startOfDay, endOfDay);
-      
+      const sales = await this.getSalesByDateRange(
+        companyId,
+        startOfDay,
+        endOfDay
+      );
+
       const summary = {
-        date: date.toISOString().split('T')[0],
+        date: date.toISOString().split("T")[0],
         totalOrders: sales.length,
         totalRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0),
-        totalItems: sales.reduce((sum, sale) => 
-          sum + sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+        totalItems: sales.reduce(
+          (sum, sale) =>
+            sum +
+            sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
+          0
         ),
-        avgOrderValue: sales.length > 0 ? 
-          sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / sales.length : 0,
+        avgOrderValue:
+          sales.length > 0
+            ? sales.reduce((sum, sale) => sum + sale.totalAmount, 0) /
+              sales.length
+            : 0,
         topProducts: this.getTopProducts(sales),
-        hourlyBreakdown: this.getHourlyBreakdown(sales)
+        hourlyBreakdown: this.getHourlyBreakdown(sales),
       };
 
-      console.log('✅ Daily sales summary generated');
+      console.log("✅ Daily sales summary generated");
       return summary;
     } catch (error) {
-      console.error('❌ Error getting daily sales:', error);
-      throw new Error('Failed to get daily sales');
+      console.error("❌ Error getting daily sales:", error);
+      throw new Error("Failed to get daily sales");
     }
   }
 
@@ -139,32 +157,40 @@ export class SalesAnalyticsService {
         weekStart = new Date(today);
         weekStart.setDate(today.getDate() - dayOfWeek);
       }
-      
+
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekStart.getDate() + 6);
       weekEnd.setHours(23, 59, 59, 999);
 
-      const sales = await this.getSalesByDateRange(companyId, weekStart, weekEnd);
-      
+      const sales = await this.getSalesByDateRange(
+        companyId,
+        weekStart,
+        weekEnd
+      );
+
       const summary = {
-        weekStart: weekStart.toISOString().split('T')[0],
-        weekEnd: weekEnd.toISOString().split('T')[0],
+        weekStart: weekStart.toISOString().split("T")[0],
+        weekEnd: weekEnd.toISOString().split("T")[0],
         totalOrders: sales.length,
         totalRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0),
-        totalItems: sales.reduce((sum, sale) => 
-          sum + sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+        totalItems: sales.reduce(
+          (sum, sale) =>
+            sum +
+            sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
+          0
         ),
-        avgDailyRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / 7,
+        avgDailyRevenue:
+          sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / 7,
         dailyBreakdown: this.getDailyBreakdown(sales, weekStart),
         topProducts: this.getTopProducts(sales),
-        customerAnalytics: this.getCustomerAnalytics(sales)
+        customerAnalytics: this.getCustomerAnalytics(sales),
       };
 
-      console.log('✅ Weekly sales summary generated');
+      console.log("✅ Weekly sales summary generated");
       return summary;
     } catch (error) {
-      console.error('❌ Error getting weekly sales:', error);
-      throw new Error('Failed to get weekly sales');
+      console.error("❌ Error getting weekly sales:", error);
+      throw new Error("Failed to get weekly sales");
     }
   }
 
@@ -184,30 +210,39 @@ export class SalesAnalyticsService {
       const monthStart = new Date(year, month - 1, 1);
       const monthEnd = new Date(year, month, 0, 23, 59, 59, 999);
 
-      const sales = await this.getSalesByDateRange(companyId, monthStart, monthEnd);
-      
+      const sales = await this.getSalesByDateRange(
+        companyId,
+        monthStart,
+        monthEnd
+      );
+
       const summary = {
         year,
         month,
-        monthName: monthStart.toLocaleString('en-US', { month: 'long' }),
+        monthName: monthStart.toLocaleString("en-US", { month: "long" }),
         totalOrders: sales.length,
         totalRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0),
-        totalItems: sales.reduce((sum, sale) => 
-          sum + sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+        totalItems: sales.reduce(
+          (sum, sale) =>
+            sum +
+            sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
+          0
         ),
-        avgDailyRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / monthEnd.getDate(),
+        avgDailyRevenue:
+          sales.reduce((sum, sale) => sum + sale.totalAmount, 0) /
+          monthEnd.getDate(),
         weeklyBreakdown: this.getWeeklyBreakdown(sales, monthStart),
         topProducts: this.getTopProducts(sales),
         categoryPerformance: this.getCategoryPerformance(sales),
         customerAnalytics: this.getCustomerAnalytics(sales),
-        growth: await this.getMonthlyGrowth(companyId, year, month)
+        growth: await this.getMonthlyGrowth(companyId, year, month),
       };
 
-      console.log('✅ Monthly sales summary generated');
+      console.log("✅ Monthly sales summary generated");
       return summary;
     } catch (error) {
-      console.error('❌ Error getting monthly sales:', error);
-      throw new Error('Failed to get monthly sales');
+      console.error("❌ Error getting monthly sales:", error);
+      throw new Error("Failed to get monthly sales");
     }
   }
 
@@ -224,30 +259,38 @@ export class SalesAnalyticsService {
       const yearStart = new Date(year, 0, 1);
       const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999);
 
-      const sales = await this.getSalesByDateRange(companyId, yearStart, yearEnd);
-      
+      const sales = await this.getSalesByDateRange(
+        companyId,
+        yearStart,
+        yearEnd
+      );
+
       const summary = {
         year,
         totalOrders: sales.length,
         totalRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0),
-        totalItems: sales.reduce((sum, sale) => 
-          sum + sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0), 0
+        totalItems: sales.reduce(
+          (sum, sale) =>
+            sum +
+            sale.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
+          0
         ),
-        avgMonthlyRevenue: sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / 12,
+        avgMonthlyRevenue:
+          sales.reduce((sum, sale) => sum + sale.totalAmount, 0) / 12,
         monthlyBreakdown: this.getMonthlyBreakdown(sales),
         quarterlyBreakdown: this.getQuarterlyBreakdown(sales),
         topProducts: this.getTopProducts(sales),
         categoryPerformance: this.getCategoryPerformance(sales),
         customerAnalytics: this.getCustomerAnalytics(sales),
         seasonalTrends: this.getSeasonalTrends(sales),
-        yearOverYearGrowth: await this.getYearOverYearGrowth(companyId, year)
+        yearOverYearGrowth: await this.getYearOverYearGrowth(companyId, year),
       };
 
-      console.log('✅ Yearly sales summary generated');
+      console.log("✅ Yearly sales summary generated");
       return summary;
     } catch (error) {
-      console.error('❌ Error getting yearly sales:', error);
-      throw new Error('Failed to get yearly sales');
+      console.error("❌ Error getting yearly sales:", error);
+      throw new Error("Failed to get yearly sales");
     }
   }
 
@@ -260,18 +303,18 @@ export class SalesAnalyticsService {
   static getTopProducts(sales, limit = 10) {
     const productSales = {};
 
-    sales.forEach(sale => {
-      sale.items.forEach(item => {
+    sales.forEach((sale) => {
+      sale.items.forEach((item) => {
         if (!productSales[item.productId]) {
           productSales[item.productId] = {
             productId: item.productId,
             productTitle: item.productTitle,
             totalQuantity: 0,
             totalRevenue: 0,
-            orderCount: 0
+            orderCount: 0,
           };
         }
-        
+
         productSales[item.productId].totalQuantity += item.quantity;
         productSales[item.productId].totalRevenue += item.totalPrice;
         productSales[item.productId].orderCount += 1;
@@ -289,13 +332,15 @@ export class SalesAnalyticsService {
    * @returns {Array} Hourly breakdown
    */
   static getHourlyBreakdown(sales) {
-    const hourlyData = Array(24).fill(0).map((_, hour) => ({
-      hour,
-      orders: 0,
-      revenue: 0
-    }));
+    const hourlyData = Array(24)
+      .fill(0)
+      .map((_, hour) => ({
+        hour,
+        orders: 0,
+        revenue: 0,
+      }));
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
         const hour = sale.saleDate.getHours();
         hourlyData[hour].orders += 1;
@@ -313,20 +358,24 @@ export class SalesAnalyticsService {
    * @returns {Array} Daily breakdown
    */
   static getDailyBreakdown(sales, weekStart) {
-    const dailyData = Array(7).fill(0).map((_, index) => {
-      const date = new Date(weekStart);
-      date.setDate(weekStart.getDate() + index);
-      return {
-        date: date.toISOString().split('T')[0],
-        dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
-        orders: 0,
-        revenue: 0
-      };
-    });
+    const dailyData = Array(7)
+      .fill(0)
+      .map((_, index) => {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + index);
+        return {
+          date: date.toISOString().split("T")[0],
+          dayName: date.toLocaleDateString("en-US", { weekday: "short" }),
+          orders: 0,
+          revenue: 0,
+        };
+      });
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
-        const dayIndex = Math.floor((sale.saleDate - weekStart) / (1000 * 60 * 60 * 24));
+        const dayIndex = Math.floor(
+          (sale.saleDate - weekStart) / (1000 * 60 * 60 * 24)
+        );
         if (dayIndex >= 0 && dayIndex < 7) {
           dailyData[dayIndex].orders += 1;
           dailyData[dayIndex].revenue += sale.totalAmount;
@@ -346,28 +395,32 @@ export class SalesAnalyticsService {
   static getWeeklyBreakdown(sales, monthStart) {
     const weeks = [];
     let currentWeekStart = new Date(monthStart);
-    
+
     // Adjust to start of week (Sunday)
-    currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay());
+    currentWeekStart.setDate(
+      currentWeekStart.getDate() - currentWeekStart.getDay()
+    );
 
     for (let week = 0; week < 5; week++) {
       const weekEnd = new Date(currentWeekStart);
       weekEnd.setDate(currentWeekStart.getDate() + 6);
-      
+
       weeks.push({
         week: week + 1,
-        startDate: currentWeekStart.toISOString().split('T')[0],
-        endDate: weekEnd.toISOString().split('T')[0],
+        startDate: currentWeekStart.toISOString().split("T")[0],
+        endDate: weekEnd.toISOString().split("T")[0],
         orders: 0,
-        revenue: 0
+        revenue: 0,
       });
 
       currentWeekStart.setDate(currentWeekStart.getDate() + 7);
     }
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
-        const weekIndex = Math.floor((sale.saleDate - monthStart) / (1000 * 60 * 60 * 24 * 7));
+        const weekIndex = Math.floor(
+          (sale.saleDate - monthStart) / (1000 * 60 * 60 * 24 * 7)
+        );
         if (weekIndex >= 0 && weekIndex < weeks.length) {
           weeks[weekIndex].orders += 1;
           weeks[weekIndex].revenue += sale.totalAmount;
@@ -384,14 +437,18 @@ export class SalesAnalyticsService {
    * @returns {Array} Monthly breakdown
    */
   static getMonthlyBreakdown(sales) {
-    const monthlyData = Array(12).fill(0).map((_, month) => ({
-      month: month + 1,
-      monthName: new Date(0, month).toLocaleString('en-US', { month: 'long' }),
-      orders: 0,
-      revenue: 0
-    }));
+    const monthlyData = Array(12)
+      .fill(0)
+      .map((_, month) => ({
+        month: month + 1,
+        monthName: new Date(0, month).toLocaleString("en-US", {
+          month: "long",
+        }),
+        orders: 0,
+        revenue: 0,
+      }));
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
         const month = sale.saleDate.getMonth();
         monthlyData[month].orders += 1;
@@ -409,13 +466,13 @@ export class SalesAnalyticsService {
    */
   static getQuarterlyBreakdown(sales) {
     const quarterlyData = [
-      { quarter: 1, name: 'Q1 (Jan-Mar)', orders: 0, revenue: 0 },
-      { quarter: 2, name: 'Q2 (Apr-Jun)', orders: 0, revenue: 0 },
-      { quarter: 3, name: 'Q3 (Jul-Sep)', orders: 0, revenue: 0 },
-      { quarter: 4, name: 'Q4 (Oct-Dec)', orders: 0, revenue: 0 }
+      { quarter: 1, name: "Q1 (Jan-Mar)", orders: 0, revenue: 0 },
+      { quarter: 2, name: "Q2 (Apr-Jun)", orders: 0, revenue: 0 },
+      { quarter: 3, name: "Q3 (Jul-Sep)", orders: 0, revenue: 0 },
+      { quarter: 4, name: "Q4 (Oct-Dec)", orders: 0, revenue: 0 },
     ];
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
         const quarter = Math.floor(sale.saleDate.getMonth() / 3);
         quarterlyData[quarter].orders += 1;
@@ -434,25 +491,26 @@ export class SalesAnalyticsService {
   static getCategoryPerformance(sales) {
     const categoryData = {};
 
-    sales.forEach(sale => {
-      sale.items.forEach(item => {
+    sales.forEach((sale) => {
+      sale.items.forEach((item) => {
         if (!categoryData[item.categoryId]) {
           categoryData[item.categoryId] = {
             categoryId: item.categoryId,
             totalQuantity: 0,
             totalRevenue: 0,
-            orderCount: 0
+            orderCount: 0,
           };
         }
-        
+
         categoryData[item.categoryId].totalQuantity += item.quantity;
         categoryData[item.categoryId].totalRevenue += item.totalPrice;
         categoryData[item.categoryId].orderCount += 1;
       });
     });
 
-    return Object.values(categoryData)
-      .sort((a, b) => b.totalRevenue - a.totalRevenue);
+    return Object.values(categoryData).sort(
+      (a, b) => b.totalRevenue - a.totalRevenue
+    );
   }
 
   /**
@@ -461,15 +519,16 @@ export class SalesAnalyticsService {
    * @returns {Object} Customer analytics
    */
   static getCustomerAnalytics(sales) {
-    const uniqueCustomers = new Set(sales.map(sale => sale.customerId)).size;
+    const uniqueCustomers = new Set(sales.map((sale) => sale.customerId)).size;
     const returningCustomers = this.getReturningCustomers(sales);
-    
+
     return {
       totalCustomers: uniqueCustomers,
       returningCustomers: returningCustomers.length,
       newCustomers: uniqueCustomers - returningCustomers.length,
       avgOrdersPerCustomer: sales.length / uniqueCustomers || 0,
-      customerRetentionRate: (returningCustomers.length / uniqueCustomers) * 100 || 0
+      customerRetentionRate:
+        (returningCustomers.length / uniqueCustomers) * 100 || 0,
     };
   }
 
@@ -480,8 +539,8 @@ export class SalesAnalyticsService {
    */
   static getReturningCustomers(sales) {
     const customerOrders = {};
-    
-    sales.forEach(sale => {
+
+    sales.forEach((sale) => {
       if (!customerOrders[sale.customerId]) {
         customerOrders[sale.customerId] = 0;
       }
@@ -500,16 +559,16 @@ export class SalesAnalyticsService {
    */
   static getSeasonalTrends(sales) {
     const seasons = [
-      { name: 'Winter', months: [11, 0, 1], orders: 0, revenue: 0 },
-      { name: 'Spring', months: [2, 3, 4], orders: 0, revenue: 0 },
-      { name: 'Summer', months: [5, 6, 7], orders: 0, revenue: 0 },
-      { name: 'Fall', months: [8, 9, 10], orders: 0, revenue: 0 }
+      { name: "Winter", months: [11, 0, 1], orders: 0, revenue: 0 },
+      { name: "Spring", months: [2, 3, 4], orders: 0, revenue: 0 },
+      { name: "Summer", months: [5, 6, 7], orders: 0, revenue: 0 },
+      { name: "Fall", months: [8, 9, 10], orders: 0, revenue: 0 },
     ];
 
-    sales.forEach(sale => {
+    sales.forEach((sale) => {
       if (sale.saleDate) {
         const month = sale.saleDate.getMonth();
-        const season = seasons.find(s => s.months.includes(month));
+        const season = seasons.find((s) => s.months.includes(month));
         if (season) {
           season.orders += 1;
           season.revenue += sale.totalAmount;
@@ -531,35 +590,46 @@ export class SalesAnalyticsService {
     try {
       let prevYear = year;
       let prevMonth = month - 1;
-      
+
       if (prevMonth === 0) {
         prevMonth = 12;
         prevYear = year - 1;
       }
 
-      const prevMonthlySales = await this.getMonthlySales(companyId, prevYear, prevMonth);
-      const currentRevenue = await this.getMonthlySales(companyId, year, month).then(data => data.totalRevenue);
-      
-      const revenueGrowth = prevMonthlySales.totalRevenue > 0 
-        ? ((currentRevenue - prevMonthlySales.totalRevenue) / prevMonthlySales.totalRevenue) * 100
-        : 0;
+      const prevMonthlySales = await this.getMonthlySales(
+        companyId,
+        prevYear,
+        prevMonth
+      );
+      const currentRevenue = await this.getMonthlySales(
+        companyId,
+        year,
+        month
+      ).then((data) => data.totalRevenue);
+
+      const revenueGrowth =
+        prevMonthlySales.totalRevenue > 0
+          ? ((currentRevenue - prevMonthlySales.totalRevenue) /
+              prevMonthlySales.totalRevenue) *
+            100
+          : 0;
 
       return {
         previousMonth: {
           year: prevYear,
           month: prevMonth,
-          revenue: prevMonthlySales.totalRevenue
+          revenue: prevMonthlySales.totalRevenue,
         },
         currentMonth: {
           year,
           month,
-          revenue: currentRevenue
+          revenue: currentRevenue,
         },
         revenueGrowth: parseFloat(revenueGrowth.toFixed(2)),
-        isPositiveGrowth: revenueGrowth > 0
+        isPositiveGrowth: revenueGrowth > 0,
       };
     } catch (error) {
-      console.error('❌ Error calculating monthly growth:', error);
+      console.error("❌ Error calculating monthly growth:", error);
       return { revenueGrowth: 0, isPositiveGrowth: false };
     }
   }
@@ -574,25 +644,28 @@ export class SalesAnalyticsService {
     try {
       const prevYearSales = await this.getYearlySales(companyId, year - 1);
       const currentYearSales = await this.getYearlySales(companyId, year);
-      
-      const revenueGrowth = prevYearSales.totalRevenue > 0 
-        ? ((currentYearSales.totalRevenue - prevYearSales.totalRevenue) / prevYearSales.totalRevenue) * 100
-        : 0;
+
+      const revenueGrowth =
+        prevYearSales.totalRevenue > 0
+          ? ((currentYearSales.totalRevenue - prevYearSales.totalRevenue) /
+              prevYearSales.totalRevenue) *
+            100
+          : 0;
 
       return {
         previousYear: {
           year: year - 1,
-          revenue: prevYearSales.totalRevenue
+          revenue: prevYearSales.totalRevenue,
         },
         currentYear: {
           year,
-          revenue: currentYearSales.totalRevenue
+          revenue: currentYearSales.totalRevenue,
         },
         revenueGrowth: parseFloat(revenueGrowth.toFixed(2)),
-        isPositiveGrowth: revenueGrowth > 0
+        isPositiveGrowth: revenueGrowth > 0,
       };
     } catch (error) {
-      console.error('❌ Error calculating year-over-year growth:', error);
+      console.error("❌ Error calculating year-over-year growth:", error);
       return { revenueGrowth: 0, isPositiveGrowth: false };
     }
   }
@@ -607,8 +680,8 @@ export class SalesAnalyticsService {
     const exportData = {
       reportType,
       generatedAt: new Date().toISOString(),
-      companyName: 'Ramesh Aqua', // Could be dynamic
-      ...reportData
+      companyName: "Leo Aqua", // Could be dynamic
+      ...reportData,
     };
 
     return JSON.stringify(exportData, null, 2);

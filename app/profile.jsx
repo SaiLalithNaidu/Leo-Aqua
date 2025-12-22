@@ -1,52 +1,55 @@
-import { AntDesign, FontAwesome5, MaterialIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { AntDesign, FontAwesome5, MaterialIcons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
 import {
-    Alert,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { useAuth } from '../contexts/AuthContext';
-import { useCart } from '../contexts/CartContext';
-import { useProfile } from '../contexts/ProfileContext';
-import { COLORS } from '../src/utils/constants';
+  Alert,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
+import { useAuth } from "../contexts/AuthContext";
+import { useCart } from "../contexts/CartContext";
+import { useProfile } from "../contexts/ProfileContext";
+import { COLORS } from "../src/utils/constants";
 
 const ProfileScreen = () => {
   const { user, logout } = useAuth();
   const { clearCart, getTotalItems, getTotal } = useCart();
   const { profileImage, setProfileImage } = useProfile();
   const router = useRouter();
-  
+
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
 
   // Profile Picture Upload
   const selectProfileImage = async () => {
     Alert.alert(
-      'Select Profile Picture',
-      'Choose how you want to select your profile picture',
+      "Select Profile Picture",
+      "Choose how you want to select your profile picture",
       [
-        { text: 'Camera', onPress: openCamera },
-        { text: 'Gallery', onPress: openGallery },
-        { text: 'Cancel', style: 'cancel' }
+        { text: "Camera", onPress: openCamera },
+        { text: "Gallery", onPress: openGallery },
+        { text: "Cancel", style: "cancel" },
       ]
     );
   };
 
   const openCamera = async () => {
     const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-    
+
     if (permissionResult.granted === false) {
-      Alert.alert('Permission Required', 'Camera permission is required to take photos');
+      Alert.alert(
+        "Permission Required",
+        "Camera permission is required to take photos"
+      );
       return;
     }
 
@@ -60,18 +63,22 @@ const ProfileScreen = () => {
     if (!result.canceled) {
       setProfileImage(result.assets[0].uri);
       Toast.show({
-        type: 'success',
-        text1: 'Profile Picture Updated',
-        text2: 'Your profile picture has been updated successfully',
+        type: "success",
+        text1: "Profile Picture Updated",
+        text2: "Your profile picture has been updated successfully",
       });
     }
   };
 
   const openGallery = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    
+    const permissionResult =
+      await ImagePicker.requestMediaLibraryPermissionsAsync();
+
     if (permissionResult.granted === false) {
-      Alert.alert('Permission Required', 'Gallery permission is required to select photos');
+      Alert.alert(
+        "Permission Required",
+        "Gallery permission is required to select photos"
+      );
       return;
     }
 
@@ -85,30 +92,26 @@ const ProfileScreen = () => {
     if (!result.canceled) {
       setProfileImage(result.assets[0].uri);
       Toast.show({
-        type: 'success',
-        text1: 'Profile Picture Updated',
-        text2: 'Your profile picture has been updated successfully',
+        type: "success",
+        text1: "Profile Picture Updated",
+        text2: "Your profile picture has been updated successfully",
       });
     }
   };
 
   const handleLogout = async () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Logout', 
-          style: 'destructive',
-          onPress: async () => {
-            await logout();
-            clearCart();
-            router.replace('/auth');
-          }
-        }
-      ]
-    );
+    Alert.alert("Logout", "Are you sure you want to logout?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          clearCart();
+          router.replace("/auth");
+        },
+      },
+    ]);
   };
 
   const ProfileSection = ({ title, children }) => (
@@ -118,7 +121,14 @@ const ProfileScreen = () => {
     </View>
   );
 
-  const ProfileItem = ({ icon, title, subtitle, onPress, rightIcon = 'chevron-right', rightComponent }) => (
+  const ProfileItem = ({
+    icon,
+    title,
+    subtitle,
+    onPress,
+    rightIcon = "chevron-right",
+    rightComponent,
+  }) => (
     <TouchableOpacity style={styles.profileItem} onPress={onPress}>
       <View style={styles.profileItemLeft}>
         <View style={styles.iconContainer}>
@@ -129,9 +139,7 @@ const ProfileScreen = () => {
           {subtitle && <Text style={styles.itemSubtitle}>{subtitle}</Text>}
         </View>
       </View>
-      {rightComponent || (
-        <AntDesign name={rightIcon} size={16} color="#ccc" />
-      )}
+      {rightComponent || <AntDesign name={rightIcon} size={16} color="#ccc" />}
     </TouchableOpacity>
   );
 
@@ -144,12 +152,15 @@ const ProfileScreen = () => {
           style={styles.headerGradient}
         >
           <View style={styles.profileHeader}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.profileImageContainer}
               onPress={selectProfileImage}
             >
               {profileImage ? (
-                <Image source={{ uri: profileImage }} style={styles.profileImage} />
+                <Image
+                  source={{ uri: profileImage }}
+                  style={styles.profileImage}
+                />
               ) : (
                 <View style={styles.profileImagePlaceholder}>
                   <FontAwesome5 name="user" size={40} color="white" />
@@ -159,9 +170,11 @@ const ProfileScreen = () => {
                 <FontAwesome5 name="camera" size={14} color="white" />
               </View>
             </TouchableOpacity>
-            
+
             <View style={styles.userInfo}>
-              <Text style={styles.userName}>{user?.displayName || user?.email || 'Guest User'}</Text>
+              <Text style={styles.userName}>
+                {user?.displayName || user?.email || "Guest User"}
+              </Text>
               <Text style={styles.userEmail}>{user?.email}</Text>
               <View style={styles.userStats}>
                 <View style={styles.statItem}>
@@ -170,7 +183,9 @@ const ProfileScreen = () => {
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statItem}>
-                  <Text style={styles.statNumber}>₹{getTotal().toFixed(0)}</Text>
+                  <Text style={styles.statNumber}>
+                    ₹{getTotal().toFixed(0)}
+                  </Text>
                   <Text style={styles.statLabel}>Cart Value</Text>
                 </View>
               </View>
@@ -185,19 +200,25 @@ const ProfileScreen = () => {
               icon="user-edit"
               title="Edit Profile"
               subtitle="Update your personal information"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="map-marker-alt"
               title="Manage Addresses"
               subtitle="Add or edit delivery addresses"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="credit-card"
               title="Payment Methods"
               subtitle="Manage your payment options"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
           </ProfileSection>
 
@@ -207,19 +228,23 @@ const ProfileScreen = () => {
               icon="building"
               title="Company Details"
               subtitle="Manage your business information"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="fish"
               title="Farm Details"
               subtitle="Add your aquaculture farm info"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="receipt"
               title="Order History"
               subtitle="View your past orders"
-              onPress={() => router.push('/orders')}
+              onPress={() => router.push("/orders")}
             />
           </ProfileSection>
 
@@ -233,8 +258,8 @@ const ProfileScreen = () => {
                 <Switch
                   value={notificationsEnabled}
                   onValueChange={setNotificationsEnabled}
-                  trackColor={{ false: '#ccc', true: COLORS.PRIMARY }}
-                  thumbColor={notificationsEnabled ? 'white' : '#f4f3f4'}
+                  trackColor={{ false: "#ccc", true: COLORS.PRIMARY }}
+                  thumbColor={notificationsEnabled ? "white" : "#f4f3f4"}
                 />
               }
             />
@@ -246,8 +271,8 @@ const ProfileScreen = () => {
                 <Switch
                   value={darkMode}
                   onValueChange={setDarkMode}
-                  trackColor={{ false: '#ccc', true: COLORS.PRIMARY }}
-                  thumbColor={darkMode ? 'white' : '#f4f3f4'}
+                  trackColor={{ false: "#ccc", true: COLORS.PRIMARY }}
+                  thumbColor={darkMode ? "white" : "#f4f3f4"}
                 />
               }
             />
@@ -255,7 +280,9 @@ const ProfileScreen = () => {
               icon="globe"
               title="Language"
               subtitle="English"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
           </ProfileSection>
 
@@ -265,31 +292,45 @@ const ProfileScreen = () => {
               icon="question-circle"
               title="Help & Support"
               subtitle="Get help with your account"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="star"
               title="Rate App"
               subtitle="Rate us on the app store"
-              onPress={() => Toast.show({ type: 'success', text1: 'Thank you for your feedback!' })}
+              onPress={() =>
+                Toast.show({
+                  type: "success",
+                  text1: "Thank you for your feedback!",
+                })
+              }
             />
             <ProfileItem
               icon="shield-alt"
               title="Privacy Policy"
               subtitle="Read our privacy policy"
-              onPress={() => Toast.show({ type: 'info', text1: 'Feature Coming Soon' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Feature Coming Soon" })
+              }
             />
             <ProfileItem
               icon="info-circle"
               title="About App"
               subtitle="Version 1.0.0"
-              onPress={() => Toast.show({ type: 'info', text1: 'Ramesh Aqua - Version 1.0.0' })}
+              onPress={() =>
+                Toast.show({ type: "info", text1: "Leo Aqua - Version 1.0.0" })
+              }
             />
           </ProfileSection>
 
           {/* Logout Section */}
           <View style={styles.section}>
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={handleLogout}
+            >
               <MaterialIcons name="logout" size={20} color="#dc2626" />
               <Text style={styles.logoutText}>Logout</Text>
             </TouchableOpacity>
@@ -303,7 +344,7 @@ const ProfileScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: "#f8f9fa",
   },
   headerGradient: {
     paddingTop: 20,
@@ -311,10 +352,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   profileHeader: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   profileImageContainer: {
-    position: 'relative',
+    position: "relative",
     marginBottom: 16,
   },
   profileImage: {
@@ -322,70 +363,70 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 20,
     borderWidth: 4,
-    borderColor: 'white',
+    borderColor: "white",
   },
   profileImagePlaceholder: {
     width: 100,
     height: 100,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 4,
-    borderColor: 'white',
+    borderColor: "white",
   },
   cameraIcon: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 5,
     right: 5,
     backgroundColor: COLORS.PRIMARY_DARK,
     width: 30,
     height: 30,
     borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     borderWidth: 2,
-    borderColor: 'white',
+    borderColor: "white",
   },
   userInfo: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   userName: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: 'white',
+    fontWeight: "bold",
+    color: "white",
     marginBottom: 4,
   },
   userEmail: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: "rgba(255, 255, 255, 0.8)",
     marginBottom: 16,
   },
   userStats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
   statItem: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   statNumber: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: 'white',
+    fontWeight: "bold",
+    color: "white",
   },
   statLabel: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: "rgba(255, 255, 255, 0.8)",
     marginTop: 2,
   },
   statDivider: {
     width: 1,
     height: 30,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
     marginHorizontal: 20,
   },
   content: {
@@ -398,28 +439,28 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontWeight: "bold",
+    color: "#1f2937",
     marginBottom: 12,
   },
   profileItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'white',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "white",
     paddingHorizontal: 16,
     paddingVertical: 16,
     marginBottom: 2,
     borderRadius: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
   },
   profileItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     flex: 1,
   },
   iconContainer: {
@@ -427,8 +468,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor: `${COLORS.PRIMARY}15`,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 12,
   },
   itemContent: {
@@ -436,22 +477,22 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
+    fontWeight: "600",
+    color: "#1f2937",
     marginBottom: 2,
   },
   itemSubtitle: {
     fontSize: 13,
-    color: '#6b7280',
+    color: "#6b7280",
   },
   logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'white',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "white",
     paddingVertical: 16,
     borderRadius: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -460,8 +501,8 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#dc2626',
+    fontWeight: "600",
+    color: "#dc2626",
   },
 });
 

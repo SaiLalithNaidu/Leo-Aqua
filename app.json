@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Ramesh Aqua",
+    "name": "Leo Aqua",
     "slug": "ramesh-aqua-app",
     "version": "1.0.1",
     "orientation": "portrait",
@@ -38,10 +38,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#002147"
     },
-    "plugins": [
-      "expo-router",
-      "expo-web-browser"
-    ],
+    "plugins": ["expo-router", "expo-web-browser"],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

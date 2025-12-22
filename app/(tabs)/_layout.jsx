@@ -1,19 +1,18 @@
-import { FontAwesome5 } from '@expo/vector-icons';
+import { FontAwesome5 } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useCart } from '../../contexts/CartContext';
-import { useProfile } from '../../contexts/ProfileContext';
-import { useTheme } from '../../contexts/ThemeContext';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useCart } from "../../contexts/CartContext";
+import { useProfile } from "../../contexts/ProfileContext";
+import { useTheme } from "../../contexts/ThemeContext";
 
 export default function TabsLayout() {
-
   const { getTotalItems } = useCart();
   const { profileImage } = useProfile();
   const { theme } = useTheme();
   const router = useRouter();
 
   const handleProfilePress = () => {
-    router.push('/(tabs)/profile');
+    router.push("/(tabs)/profile");
   };
 
   return (
@@ -36,7 +35,7 @@ export default function TabsLayout() {
         },
         headerTitleStyle: {
           fontSize: 18,
-          fontWeight: '600',
+          fontWeight: "600",
           color: theme.text,
         },
       }}
@@ -46,34 +45,52 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: "Home",
-          tabBarIcon: ({ color }) => <FontAwesome5 name="home" size={18} color={color} />,
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="home" size={18} color={color} />
+          ),
           headerLeft: () => (
             <View style={styles.logoContainer}>
               <Image
-                source={require('../../assets/images/app_logo.jpg')}
+                source={require("../../assets/images/app_logo.jpg")}
                 style={styles.logoImage}
                 resizeMode="contain"
               />
-              <Text style={[styles.logoText, { color: theme.text }]}>Ramesh Aqua</Text>
+              <Text style={[styles.logoText, { color: theme.text }]}>
+                Leo Aqua
+              </Text>
             </View>
           ),
           headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 16 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginRight: 16,
+              }}
+            >
               {/* Cart Icon */}
-              <View style={{ position: 'relative', marginRight: 16 }}>
+              <View style={{ position: "relative", marginRight: 16 }}>
                 {getTotalItems() > 0 && (
-                  <View style={{
-                    position: 'absolute',
-                    top: -8,
-                    right: -8,
-                    backgroundColor: theme.primary,
-                    borderRadius: 10,
-                    minWidth: 20,
-                    height: 20,
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                  }}>
-                    <Text style={{ color: 'white', fontSize: 11, fontWeight: 'bold' }}>
+                  <View
+                    style={{
+                      position: "absolute",
+                      top: -8,
+                      right: -8,
+                      backgroundColor: theme.primary,
+                      borderRadius: 10,
+                      minWidth: 20,
+                      height: 20,
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "white",
+                        fontSize: 11,
+                        fontWeight: "bold",
+                      }}
+                    >
                       {getTotalItems()}
                     </Text>
                   </View>
@@ -92,15 +109,17 @@ export default function TabsLayout() {
                 }}
               >
                 {/* Profile Image */}
-                <View style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 8,
-                  backgroundColor: theme.primary,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  overflow: 'hidden'
-                }}>
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 8,
+                    backgroundColor: theme.primary,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    overflow: "hidden",
+                  }}
+                >
                   {profileImage ? (
                     <Image
                       source={{ uri: profileImage }}
@@ -113,14 +132,16 @@ export default function TabsLayout() {
               </TouchableOpacity>
             </View>
           ),
-          headerTitle: ""
+          headerTitle: "",
         }}
       />
       <Tabs.Screen
         name="search"
         options={{
           title: "Search",
-          tabBarIcon: ({ color }) => <FontAwesome5 name="search" size={18} color={color} />
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="search" size={18} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -133,34 +154,44 @@ export default function TabsLayout() {
               <View>
                 <FontAwesome5 name="shopping-cart" size={18} color={color} />
                 {itemCount > 0 && (
-                  <View style={[styles.badge, { backgroundColor: theme.primary }]}>
-                    <Text style={styles.badgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
+                  <View
+                    style={[styles.badge, { backgroundColor: theme.primary }]}
+                  >
+                    <Text style={styles.badgeText}>
+                      {itemCount > 99 ? "99+" : itemCount}
+                    </Text>
                   </View>
                 )}
               </View>
             );
-          }
+          },
         }}
       />
       <Tabs.Screen
         name="adminPanel"
         options={{
           title: "Admin Panel",
-          tabBarIcon: ({ color }) => <FontAwesome5 name="tools" size={18} color={color} />
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="tools" size={18} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="warehouse"
         options={{
           title: "Warehouse",
-          tabBarIcon: ({ color }) => <FontAwesome5 name="warehouse" size={18} color={color} />
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="warehouse" size={18} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="orders"
         options={{
           title: "Orders",
-          tabBarIcon: ({ color }) => <FontAwesome5 name="receipt" size={18} color={color} />
+          tabBarIcon: ({ color }) => (
+            <FontAwesome5 name="receipt" size={18} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -175,26 +206,26 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   badge: {
-    position: 'absolute',
+    position: "absolute",
     right: -8,
     top: -6,
     borderRadius: 10,
     minWidth: 18,
     height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: 4,
     borderWidth: 1.5,
-    borderColor: 'white',
+    borderColor: "white",
   },
   badgeText: {
-    color: 'white',
+    color: "white",
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   logoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginLeft: 16,
     gap: 8,
   },
@@ -205,6 +236,6 @@ const styles = StyleSheet.create({
   },
   logoText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: "700",
   },
 });
